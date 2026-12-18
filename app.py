@@ -133,6 +133,28 @@ def validate_rewrites(data):
     return rewrites
 
 
+def describe_api_error(error):
+    if error.code in (400, 401, 403):
+        return (
+            f"Gemini rejected the request (HTTP {error.code}). Check that the key "
+            "is active, copied fully into Streamlit secrets, and allowed to use "
+            "the Gemini API."
+        )
+    if error.code == 404:
+        return (
+            "Gemini could not find the requested model (HTTP 404). The configured "
+            "model may not be available to this project."
+        )
+    if error.code == 429:
+        return (
+            "Gemini's request quota or rate limit was reached (HTTP 429). "
+            "Check the project's API quota and try again later."
+        )
+    if error.code >= 500:
+        return "Gemini is temporarily unavailable. Please try again shortly."
+    return f"Gemini returned HTTP {error.code} ({error.status}). Please try again."
+
+
 def request_review(api_key, cv_text, target_role, job_description):
     client = genai.Client(api_key=api_key)
     description_context = (
@@ -317,11 +339,8 @@ def main():
                         review = request_review(
                             api_key, cv_text, target_role.strip(), job_description
                         )
-                    except genai_errors.APIError:
-                        st.error(
-                            "Gemini couldn't complete the review. Check your API "
-                            "key and connection, then try again."
-                        )
+                    except genai_errors.APIError as error:
+                        st.error(describe_api_error(error))
                     except (json.JSONDecodeError, ValueError):
                         st.error(
                             "We couldn't interpret the review response. Please try again."
@@ -372,11 +391,8 @@ def main():
                         rewrites = request_rewrites(
                             api_key, saved["cv_text"], saved["role"]
                         )
-                    except genai_errors.APIError:
-                        st.error(
-                            "Gemini couldn't rewrite the bullet points. Check your "
-                            "API key and connection, then try again."
-                        )
+                    except genai_errors.APIError as error:
+                        st.error(describe_api_error(error))
                     except (json.JSONDecodeError, ValueError):
                         st.error(
                             "We couldn't interpret the rewrite response. Please try again."
