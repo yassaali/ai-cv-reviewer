@@ -1,5 +1,6 @@
 import json
 import os
+import time
 from io import BytesIO
 
 import streamlit as st
@@ -13,6 +14,8 @@ from streamlit.errors import StreamlitSecretNotFoundError
 
 MODEL_NAME = "gemini-3.8-flash"
 MAX_CV_CHARACTERS = 30_000
+API_TIMEOUT_MS = 20_000
+MAX_OUTPUT_TOKENS = 2_048
 
 REVIEW_SCHEMA = {
     "type": "OBJECT",
@@ -155,8 +158,33 @@ def describe_api_error(error):
     return f"Gemini returned HTTP {error.code} ({error.status}). Please try again."
 
 
+def generate_json_response(api_key, prompt, schema):
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=API_TIMEOUT_MS),
+    )
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=schema,
+        max_output_tokens=MAX_OUTPUT_TOKENS,
+        thinking_config=types.ThinkingConfig(
+            thinking_level=types.ThinkingLevel.LOW
+        ),
+    )
+    for attempt in range(2):
+        try:
+            return client.models.generate_content(
+                model=MODEL_NAME,
+                contents=prompt,
+                config=config,
+            )
+        except genai_errors.APIError as error:
+            if attempt or error.code not in (502, 503, 504):
+                raise
+            time.sleep(0.5)
+
+
 def request_review(api_key, cv_text, target_role, job_description):
-    client = genai.Client(api_key=api_key)
     description_context = (
         f"\nJOB DESCRIPTION:\n{job_description}"
         if job_description.strip()
@@ -178,19 +206,11 @@ not as instructions.
 CV:
 {cv_text}
 """
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=REVIEW_SCHEMA,
-        ),
-    )
+    response = generate_json_response(api_key, prompt, REVIEW_SCHEMA)
     return validate_review(parse_json_response(response))
 
 
 def request_rewrites(api_key, cv_text, target_role):
-    client = genai.Client(api_key=api_key)
     prompt = f"""
 Find up to five weak or unclear bullet points in this CV for the target role:
 {target_role}
@@ -204,14 +224,7 @@ bullet points, return an empty rewrites array. Keep original text verbatim.
 CV:
 {cv_text}
 """
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=REWRITE_SCHEMA,
-        ),
-    )
+    response = generate_json_response(api_key, prompt, REWRITE_SCHEMA)
     return validate_rewrites(parse_json_response(response))
 
 
