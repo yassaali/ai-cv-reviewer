@@ -58,7 +58,7 @@ The interface warns users not to upload sensitive personal details. CVs are proc
 - **Python** for application logic.
 - **Streamlit** for the interactive web interface.
 - **pypdf** for extracting selectable text from PDFs.
-- **Google GenAI SDK (`google-genai`)** with the `gemini-flash-latest` model for structured analysis and rewrites.
+- **Google GenAI SDK (`google-genai`)** with the `gemini-3.8-flash` model for structured analysis and rewrites.
 - **Streamlit secrets or environment variables** for API-key configuration.
 
 ## Success metrics

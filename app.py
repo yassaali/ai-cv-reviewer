@@ -11,7 +11,7 @@ from pypdf.errors import PdfReadError
 from streamlit.errors import StreamlitSecretNotFoundError
 
 
-MODEL_NAME = "gemini-flash-latest"
+MODEL_NAME = "gemini-3.8-flash"
 MAX_CV_CHARACTERS = 30_000
 
 REVIEW_SCHEMA = {
