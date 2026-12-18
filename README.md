@@ -4,6 +4,8 @@ AI CV Reviewer is a Streamlit app that reviews a text-based PDF CV against a tar
 
 **Live app:** [Open AI CV Reviewer](https://ai-cv-reviewer-fwpgdrvc8lcgdf6tyaw59p.streamlit.app/)
 
+**Project slides:** [Download the PowerPoint overview](docs/AI-CV-Reviewer-Project-Overview.pptx)
+
 ## Features
 
 - Extracts selectable text from uploaded PDFs with `pypdf`.
