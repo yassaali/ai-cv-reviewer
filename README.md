@@ -2,6 +2,8 @@
 
 AI CV Reviewer is a Streamlit app that reviews a text-based PDF CV against a target job role using Google's Gemini API. It provides practical feedback and can suggest clearer wording for weak CV bullet points without adding experience or skills.
 
+**Live app:** [Open AI CV Reviewer](https://ai-cv-reviewer-fwpgdrvc8lcgdf6tyaw59p.streamlit.app/)
+
 ## Features
 
 - Extracts selectable text from uploaded PDFs with `pypdf`.
