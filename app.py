@@ -12,7 +12,7 @@ from pypdf.errors import PdfReadError
 from streamlit.errors import StreamlitSecretNotFoundError
 
 
-MODEL_NAME = "gemini-3.8-flash"
+MODEL_NAME = "gemini-3.1-flash-lite"
 MAX_CV_CHARACTERS = 30_000
 API_TIMEOUT_MS = 20_000
 MAX_OUTPUT_TOKENS = 2_048
@@ -168,7 +168,7 @@ def generate_json_response(api_key, prompt, schema):
         response_schema=schema,
         max_output_tokens=MAX_OUTPUT_TOKENS,
         thinking_config=types.ThinkingConfig(
-            thinking_level=types.ThinkingLevel.LOW
+            thinking_level=types.ThinkingLevel.MINIMAL
         ),
     )
     for attempt in range(2):
